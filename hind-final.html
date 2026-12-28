@@ -221,7 +221,7 @@ section>*{transition:opacity .9s ease-out,transform .9s ease-out}
 </style>
 <div id="wf" hidden>
 <label for="wt">اكتبي لي أمنيتك</label>
-<p>أمنيتك بتوصلني أنا براي. وأي حاجة تتمنيها، لو في يدي بعملها ليك، ولو ما في يدي بدعي ليك بيها كل ليلة.</p>
+<p>الصفحة بترسلها لي، وقوليها لي بصوتك كمان. لو في يدي بعملها ليك، ولو ما في يدي بدعي ليك بيها كل ليلة.</p>
 <textarea id="wt" maxlength="1200" placeholder="بتمنى..."></textarea>
 <button id="ml" type="button">أرسلي أمنيتك</button>
 <p id="wst" aria-live="polite"></p>
@@ -279,23 +279,19 @@ let busy=0;$('env').onclick=()=>{if(busy)return;busy=1;setTimeout(()=>busy=0,220
 const born=new Date(2000,11,29),count=()=>{const m=Math.floor((Date.now()-born)/6e4);$('dd').textContent=ar(Math.floor(m/1440));$('dh').textContent=ar(Math.floor(m/60)%24);$('dm').textContent=ar(m%60)};
 count();setInterval(count,5000);
 $('blow').onclick=()=>{const out=$('cake').classList.toggle('out');$('blow').textContent=out?'ولّعي الشمع تاني':'طفّي الشمع';$('cs').textContent=out?'الشمع انطفا، ونورك انتِ ما بينطفي. ربنا يحقق ليك كل أمنية في قلبك يا هند، وأنا أمنيتي اتحققت من يوم ما عرفتك.':'ولما تجهزي، طفّي الشمع.';$('wf').hidden=!out;$('dn').style.bottom=out?'auto':'';$('dn').style.top=out?'8px':'';if(out)party()};
-// her wish: posted to his private ntfy page, tried up to three times
+// her wish: posted to his private ntfy page, tried a few times; the page never waits for it
 const wt=$('wt'),say=t=>$('wst').textContent=t;
 try{wt.value=localStorage.getItem('hind-wish')||''}catch(e){}
-const post=async w=>{for(let i=0;i<3;i++){
- const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),8000);
- try{const r=await fetch('https://ntfy.sh/',{signal:ab.signal,method:'POST',body:JSON.stringify({topic:'hind-moon-8d181e5bbd4506e8f5',title:'أمنية هند في عيد ميلادها ٢٦',message:w,priority:5})});if(r.ok&&(await r.json()).id)return true}catch(e){}finally{clearTimeout(tm)}
- await new Promise(r=>setTimeout(r,1200));
-}return false};
-$('ml').onclick=async()=>{
+const post=async w=>{for(let i=0;i<4;i++){
+ try{await fetch('https://ntfy.sh/hind-moon-8d181e5bbd4506e8f5?priority=5&title='+encodeURIComponent('أمنية هند'),{method:'POST',mode:'no-cors',body:w});return}catch(e){}
+ await new Promise(r=>setTimeout(r,2500*(i+1)));
+}};
+$('ml').onclick=()=>{
  const w=wt.value.trim();if(!w){say('اكتبي أمنيتك أول يا حلوة.');wt.focus();return}
- $('ml').disabled=true;say('أمنيتك طايرة لي...');
- if(await post(w)){
-  say('وصلتني أمنيتك يا هند، وهي في قلبي من الآن.');later('cake',4500);
-  wt.value='';try{localStorage.removeItem('hind-wish')}catch(e){}
-  if(!calm)boom(innerWidth/2,innerHeight/2,90);
- }else say('النت ضعيف شوية، اضغطي تاني.');
- $('ml').disabled=false;
+ $('ml').disabled=true;wt.blur();post(w);
+ say('أمنيتك طارت. ربنا يحققها ليك، وأنا معاك فيها.');
+ if(!calm)boom(innerWidth/2,innerHeight/2,90);
+ later('cake',2200);setTimeout(()=>{$('ml').disabled=false},5000);
 };
 wt.oninput=()=>{say('');try{localStorage.setItem('hind-wish',wt.value)}catch(e){}};
 
